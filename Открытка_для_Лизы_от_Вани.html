@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Для Лизы ✨</title>
+  <style>
+    /* Полностью автономные стили без внешних шрифтов и библиотек */
+    :root {
+      --bg-top: #070913;
+      --bg-mid: #0d1224;
+      --bg-bot: #06070d;
+      --accent-pink: #ff6eb4;
+      --accent-rose: #ff3b8d;
+      --accent-gold: #ffd966;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --glass-bg: rgba(18, 24, 44, 0.72);
+      --glass-border: rgba(255, 182, 219, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 38%, #161d3a 0%, #090c1a 55%, #05060b 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Фоновый слой для звёзд, искр и шлейфа касаний */
+    #fxCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Верхняя панель */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffd1e8;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .badge-counter.pop {
+      transform: scale(1.08);
+      border-color: var(--accent-gold);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.94);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(255, 75, 155, 0.35), rgba(147, 51, 234, 0.32));
+      border-color: rgba(255, 130, 195, 0.55);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn.active-toggle {
+      background: rgba(255, 217, 102, 0.22);
+      border-color: rgba(255, 217, 102, 0.65);
+      color: #fff5cc;
+    }
+
+    /* Центральный блок */
+    .main-stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px 8px;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: clamp(22px, 5.6vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #ffc2e2 50%, #ffe699 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 28px rgba(255, 110, 180, 0.28);
+      line-height: 1.2;
+    }
+
+    .hero-hint {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    /* Контейнер холста букета */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px auto;
+      touch-action: manipulation;
+    }
+
+    #bouquetCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    /* Карточка комплимента */
+    .compliment-slot {
+      width: 100%;
+      max-width: 480px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+      padding: 0 6px;
+    }
+
+    .compliment-card {
+      width: 100%;
+      background: linear-gradient(145deg, rgba(28, 34, 62, 0.86), rgba(18, 21, 40, 0.9));
+      border: 1px solid rgba(255, 145, 200, 0.35);
+      border-radius: 18px;
+      padding: 11px 16px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 110, 180, 0.14);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .compliment-card.pulse-anim {
+      animation: cardPop 0.35s ease;
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      60% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .compliment-flower-name {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #ff99cc;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .compliment-text {
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: #f8fafc;
+      font-weight: 400;
+    }
+
+    /* Нижняя подпись */
+    .footer-sign {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 10px 16px 18px;
+    }
+
+    .signature-line {
+      display: inline-block;
+      font-size: clamp(19px, 4.8vw, 24px);
+      font-weight: 600;
+      font-style: italic;
+      color: #ffd6eb;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 14px rgba(255, 92, 168, 0.65), 0 0 30px rgba(255, 92, 168, 0.3);
+    }
+
+    .heart-pulse {
+      display: inline-block;
+      font-style: normal;
+      color: #ff3b8d;
+      margin-left: 4px;
+      animation: heartBeat 1.8s infinite ease-in-out;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      22% { transform: scale(1.26); }
+      42% { transform: scale(0.95); }
+      62% { transform: scale(1.16); }
+    }
+
+    /* Модальное окно письма */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 6, 14, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .letter-box {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, #161c36 0%, #0f1326 100%);
+      border: 1px solid rgba(255, 160, 210, 0.35);
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(255, 100, 175, 0.18);
+      transform: translateY(10px) scale(0.97);
+      transition: transform 0.28s ease;
+    }
+
+    .modal-overlay.open .letter-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .letter-ascii {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #ff85c0;
+      text-align: center;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .letter-heading {
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .letter-body {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .letter-quote {
+      color: #ffcce6;
+      font-style: italic;
+      text-align: center;
+      font-size: 15.5px;
+      padding-top: 4px;
+    }
+
+    .letter-sign {
+      text-align: right;
+      font-weight: 600;
+      font-style: italic;
+      color: #ff99cc;
+      font-size: 16px;
+      margin-top: 4px;
+    }
+
+    .letter-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Фоновый холст для звёзд, падающих комет, салюта и шлейфа касаний -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Верхняя панель управления -->
+  <header class="top-bar">
+    <div id="counterBadge" class="badge-counter">Открыто цветов: 0 / 8 🌸</div>
+    <div class="controls-row">
+      <button id="letterBtn" class="btn btn-primary" type="button">💌 Открыть письмо</button>
+      <button id="starBtn" class="btn" type="button">🌠 Звездопад</button>
+      <button id="resetBtn" class="btn" type="button" title="Вырастить букет заново">🌸 Заново</button>
+    </div>
+  </header>
+
+  <!-- Главный экран с живым ASCII-букетом -->
+  <main class="main-stage">
+    <div class="hero-header">
+      <h1 class="hero-title">Для самой прекрасной Лизы ✨</h1>
+      <p class="hero-hint">Нажимай на каждый цветок в букете или проведи пальцем по экрану</p>
+    </div>
+
+    <div id="canvasWrap" class="canvas-wrap">
+      <canvas id="bouquetCanvas"></canvas>
+    </div>
+
+    <div class="compliment-slot">
+      <div id="complimentCard" class="compliment-card">
+        <div id="flowerTitle" class="compliment-flower-name">Твой вечный букет</div>
+        <div id="flowerText" class="compliment-text">Коснись любого бутона — внутри каждого спрятано тёплое послание для тебя 🌸</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Подпись в самом низу страницы -->
+  <footer class="footer-sign">
+    <div class="signature-line">
+      От твоего Вани <span class="heart-pulse">♥</span>
+    </div>
+  </footer>
+
+  <!-- Модальное окно письма -->
+  <div id="letterModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="letter-box">
+      <button id="closeModalBtn" class="close-btn" type="button" aria-label="Закрыть">✕</button>
+      <div class="letter-ascii">
+        . * ✦ . ✿ . * ✦ .<br />
+        ( специально для Лизы )
+      </div>
+      <h2 class="letter-heading">Дорогая Лиза ✨</h2>
+      <div class="letter-body">
+        <p>
+          Обычные цветы со временем вянут, поэтому этот букет создан из символов — чтобы он расцветал для тебя в любую минуту, когда ты откроешь эту открытку.
+        </p>
+        <p>
+          Пусть у тебя всегда будет повод искренне улыбаться, мечтать по-крупному и чувствовать, насколько ты особенная.
+        </p>
+        <p class="letter-quote">
+          «Ты делаешь каждый день светлее и теплее просто тем, что ты есть.»
+        </p>
+        <div class="letter-sign">— От твоего Вани ♥</div>
+      </div>
+      <div class="letter-actions">
+        <button id="celebrateModalBtn" class="btn btn-primary" type="button">✨ Запустить салют лепестков</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Размеры символьной сетки ASCII-букета
+      var COLS = 68;
+      var ROWS = 44;
+
+      // 8 уникальных цветов в букете с индивидуальными комплиментами для Лизы
+      var FLOWERS = [
+        {
+          id: 1,
+          name: 'Королевский пион',
+          cx: 34, cy: 12, rx: 6.4, ry: 4.3,
+          kind: 'peony',
+          palette: ['#ff9ed2', '#ff6eb4', '#ff3b8d', '#ffcce6'],
+          core: '#ffe066',
+          text: 'Лиза, твоя улыбка способна согреть даже в самый пасмурный день ✨'
+        },
+        {
+          id: 2,
+          name: 'Алая роза',
+          cx: 48, cy: 10, rx: 6.0, ry: 4.0,
+          kind: 'rose',
+          palette: ['#ff758f', '#ff4d6d', '#e01e5a', '#ffb3c1'],
+          core: '#ffd166',
+          text: 'В тебе удивительным образом сочетаются нежность, красота и сила'
+        },
+        {
+          id: 3,
+          name: 'Сиреневая астра',
+          cx: 20, cy: 11, rx: 5.9, ry: 3.9,
+          kind: 'daisy',
+          palette: ['#d8b4fe', '#c084fc', '#a855f7', '#f3e8ff'],
+          core: '#fde047',
+          text: 'Рядом с тобой время летит незаметно, а на душе всегда легко и тепло'
+        },
+        {
+          id: 4,
+          name: 'Солнечный тюльпан',
+          cx: 13, cy: 19, rx: 5.4, ry: 3.8,
+          kind: 'tulip',
+          palette: ['#fde047', '#facc15', '#eab308', '#fef9c3'],
+          core: '#fb923c',
+          text: 'Ты умеешь наполнять всё вокруг светом и искренней радостью ☀️'
+        },
+        {
+          id: 5,
+          name: 'Нежный ранункулюс',
+          cx: 26, cy: 19, rx: 5.7, ry: 3.8,
+          kind: 'peony',
+          palette: ['#fda4af', '#fb7185', '#f43f5e', '#ffe4e6'],
+          core: '#fef08a',
+          text: 'Твой смех и блеск в глазах — самое красивое, что можно увидеть'
+        },
+        {
+          id: 6,
+          name: 'Лавандовый бутон',
+          cx: 43, cy: 18, rx: 5.6, ry: 3.8,
+          kind: 'rose',
+          palette: ['#c4b5fd', '#a78bfa', '#8b5cf6', '#ede9fe'],
+          core: '#fde047',
+          text: 'Пусть все твои мечты сбываются легко и красиво — ты этого достойна'
+        },
+        {
+          id: 7,
+          name: 'Янтарная ромашка',
+          cx: 55, cy: 18, rx: 5.4, ry: 3.6,
+          kind: 'daisy',
+          palette: ['#fcd34d', '#fbbf24', '#f59e0b', '#fef3c7'],
+          core: '#ffffff',
+          text: 'С тобой каждый обычный момент превращается в тёплое воспоминание'
+        },
+        {
+          id: 8,
+          name: 'Персиковая роза',
+          cx: 35, cy: 5, rx: 5.0, ry: 3.3,
+          kind: 'tulip',
+          palette: ['#fdba74', '#fb923c', '#f97316', '#ffedd5'],
+          core: '#fef08a',
+          text: 'Этот букет никогда не завянет — как и моё восхищение тобой ♥'
+        }
+      ];
+
+      // Матрица символов
+      var grid = [];
+      var discovered = {};
+      var discoveredCount = 0;
+      var allCelebrated = false;
+
+      function setCell(r, c, ch, color, group, flowerId, priority) {
+        var ri = Math.round(r);
+        var ci = Math.round(c);
+        if (ri < 0 || ri >= ROWS || ci < 0 || ci >= COLS) return;
+        var prev = grid[ri][ci];
+        if (!prev || priority >= prev.priority) {
+          var distRatio = 0;
+          if (flowerId) {
+            for (var i = 0; i < FLOWERS.length; i++) {
+              if (FLOWERS[i].id === flowerId) {
+                var fl = FLOWERS[i];
+                distRatio = Math.hypot((ci - fl.cx) / fl.rx, (ri - fl.cy) / fl.ry);
+                break;
+              }
+            }
+          }
+          grid[ri][ci] = {
+            r: ri,
+            c: ci,
+            ch: ch,
+            color: color,
+            group: group,
+            flowerId: flowerId || 0,
+            priority: priority,
+            distRatio: distRatio,
+            phase: ri * 0.21 + ci * 0.14,
+            pulse: 0
+          };
+        }
+      }
+
+      // Процедурная сборка ASCII-букета (стебли, листья, лента, 8 цветков)
+      function buildBouquet() {
+        grid = [];
+        for (var r = 0; r < ROWS; r++) {
+          var row = [];
+          for (var c = 0; c < COLS; c++) row.push(null);
+          grid.push(row);
+        }
+
+        var knotX = 34;
+        var knotY = 33;
+
+        // 1. Зелёные стебли от основания до каждого бутона
+        var stemGreens = ['#22c55e', '#16a34a', '#4ade80', '#15803d'];
+        for (var f = 0; f < FLOWERS.length; f++) {
+          var fl = FLOWERS[f];
+          var steps = 38;
+          var startX = knotX + (fl.cx - knotX) * 0.16;
+          for (var s = 0; s <= steps; s++) {
+            var t = s / steps;
+            var curve = Math.sin(t * Math.PI) * (fl.cx - knotX) * 0.16;
+            var x = startX + (fl.cx - startX) * t + curve;
+            var y = (ROWS - 2) + (fl.cy - (ROWS - 2)) * t;
+            var dx = fl.cx - startX;
+            var ch = Math.abs(dx) < 3 ? '|' : (dx > 0 ? '/' : '\\');
+            if (y > knotY) ch = dx > 0 ? '\\' : (dx < 0 ? '/' : '|');
+            var col = stemGreens[(s + f) % stemGreens.length];
+            setCell(y, x, ch, col, 'stem', 0, 1);
+          }
+        }
+
+        // 2. Пышные листья вокруг стеблей
+        var leaves = [
+          { x: 22, y: 27, angle: -0.65, len: 7 },
+          { x: 46, y: 27, angle: 0.65, len: 7 },
+          { x: 18, y: 23, angle: -0.8, len: 6 },
+          { x: 50, y: 23, angle: 0.8, len: 6 },
+          { x: 26, y: 30, angle: -0.45, len: 6 },
+          { x: 42, y: 30, angle: 0.45, len: 6 },
+          { x: 29, y: 24, angle: -0.35, len: 5 },
+          { x: 39, y: 24, angle: 0.35, len: 5 }
+        ];
+        var leafChars = ['(', ')', '~', '*', '%'];
+        for (var l = 0; l < leaves.length; l++) {
+          var lf = leaves[l];
+          for (var i = 0; i <= lf.len; i++) {
+            var prog = i / lf.len;
+            var w = Math.sin(prog * Math.PI) * 2.1;
+            var bx = lf.x + Math.sin(lf.angle) * i;
+            var by = lf.y - Math.cos(lf.angle) * i * 0.65;
+            for (var ox = -Math.ceil(w); ox <= Math.ceil(w); ox++) {
+              var chLeaf = ox < 0 ? '(' : (ox > 0 ? ')' : '~');
+              if (i === lf.len) chLeaf = '*';
+              var greenTone = prog > 0.5 ? '#4ade80' : '#22c55e';
+              setCell(by, bx + ox, chLeaf, greenTone, 'leaf', 0, 2);
+            }
+          }
+        }
+
+        // 3. Декоративный розовый бант на перехвате стеблей
+        for (var bx = -7; bx <= 7; bx++) {
+          setCell(knotY, knotX + bx, '=', '#ff6eb4', 'ribbon', 0, 3);
+          if (Math.abs(bx) >= 2 && Math.abs(bx) <= 6) {
+            setCell(knotY - 1, knotX + bx, bx < 0 ? '(' : ')', '#ff9ed2', 'ribbon', 0, 3);
+            setCell(knotY + 1, knotX + bx, bx < 0 ? '(' : ')', '#ff3b8d', 'ribbon', 0, 3);
+          }
+        }
+        setCell(knotY, knotX, '@', '#ffe066', 'ribbon', 0, 4);
+        // Свисающие концы ленты
+        for (var tail = 1; tail <= 5; tail++) {
+          setCell(knotY + tail, knotX - 1 - tail * 0.5, '/', '#ff6eb4', 'ribbon', 0, 3);
+          setCell(knotY + tail, knotX + 1 + tail * 0.5, '\\', '#ff6eb4', 'ribbon', 0, 3);
+        }
+
+        // 4. Отрисовка 8 объёмных ASCII-бутонов
+        var petalGlyphs = ['@', '#', '%', '&', '*', '~'];
+        for (var k = 0; k < FLOWERS.length; k++) {
+          var flw = FLOWERS[k];
+          var minR = Math.floor(flw.cy - flw.ry - 1);
+          var maxR = Math.ceil(flw.cy + flw.ry + 1);
+          var minC = Math.floor(flw.cx - flw.rx - 1);
+          var maxC = Math.ceil(flw.cx + flw.rx + 1);
+
+          for (var rr = minR; rr <= maxR; rr++) {
+            for (var cc = minC; cc <= maxC; cc++) {
+              var nx = (cc - flw.cx) / flw.rx;
+              var ny = (rr - flw.cy) / flw.ry;
+              var ang = Math.atan2(ny, nx);
+              var dist = Math.hypot(nx, ny);
+
+              // Фигурный край лепестков в зависимости от сорта цветка
+              var edgeMod = 1.0;
+              if (flw.kind === 'peony') {
+                edgeMod = 0.92 + 0.14 * Math.sin(ang * 6);
+              } else if (flw.kind === 'daisy') {
+                edgeMod = 0.86 + 0.22 * Math.abs(Math.cos(ang * 5));
+              } else if (flw.kind === 'rose') {
+                edgeMod = 0.94 + 0.10 * Math.sin(ang * 4 + dist * 3);
+              } else if (flw.kind === 'tulip') {
+                edgeMod = ny < -0.2 ? (0.85 + 0.22 * Math.cos(nx * 4.5)) : 0.96;
+              }
+
+              if (dist <= edgeMod) {
+                var isCore = dist < 0.30;
+                var glyph;
+                var col;
+                if (isCore) {
+                  glyph = dist < 0.15 ? '@' : '*';
+                  col = flw.core;
+                } else {
+                  var ringIdx = Math.min(
+                    petalGlyphs.length - 1,
+                    Math.floor(dist * petalGlyphs.length)
+                  );
+                  glyph = petalGlyphs[(ringIdx + Math.abs(rr + cc)) % petalGlyphs.length];
+                  var colorIdx = Math.floor(((ang + Math.PI) / (Math.PI * 2)) * flw.palette.length) % flw.palette.length;
+                  if (dist > 0.78) colorIdx = 3; // светлый блик на краях лепестков
+                  col = flw.palette[colorIdx];
+                }
+                setCell(rr, cc, glyph, col, 'flower', flw.id, 5 + k * 0.1);
+              }
+            }
+          }
+        }
+      }
+
+      // Инициализация холстов
+      var bouquetCanvas = document.getElementById('bouquetCanvas');
+      var bCtx = bouquetCanvas.getContext('2d');
+      var fxCanvas = document.getElementById('fxCanvas');
+      var fxCtx = fxCanvas.getContext('2d');
+
+      var cellW = 8;
+      var cellH = 12;
+      var asciiFontSize = 11;
+
+      function resizeAll() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var screenW = window.innerWidth || document.documentElement.clientWidth || 360;
+        var screenH = window.innerHeight || document.documentElement.clientHeight || 640;
+
+        // Фоновый холст эффектов
+        fxCanvas.width = Math.floor(screenW * dpr);
+        fxCanvas.height = Math.floor(screenH * dpr);
+        fxCanvas.style.width = screenW + 'px';
+        fxCanvas.style.height = screenH + 'px';
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Холст букета с защитой от нулевой ширины
+        var wrap = document.getElementById('canvasWrap');
+        var wrapW = (wrap && wrap.clientWidth > 40) ? wrap.clientWidth : Math.min(screenW - 24, 560);
+        // Ограничиваем высоту букета, чтобы на любом смартфоне всё помещалось без скролла
+        var maxAllowedH = Math.max(250, screenH * 0.56);
+        var calcCellW = wrapW / COLS;
+        var calcCellH = calcCellW * 1.48;
+        if (calcCellH * ROWS > maxAllowedH) {
+          calcCellH = maxAllowedH / ROWS;
+          calcCellW = calcCellH / 1.48;
+        }
+
+        cellW = calcCellW;
+        cellH = calcCellH;
+        asciiFontSize = Math.max(7, cellW * 1.36);
+
+        var finalW = Math.floor(cellW * COLS);
+        var finalH = Math.floor(cellH * ROWS);
+
+        bouquetCanvas.style.width = finalW + 'px';
+        bouquetCanvas.style.height = finalH + 'px';
+        bouquetCanvas.width = Math.floor(finalW * dpr);
+        bouquetCanvas.height = Math.floor(finalH * dpr);
+        bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Состояние анимации и взаимодействия
+      var growProgress = 0;
+      var isGrowing = true;
+      var hoveredFlowerId = 0;
+      var activeFlowerId = 0;
+      var starfallEnabled = false;
+
+      var pointer = { x: -999, y: -999, active: false };
+      var tilt = { x: 0, y: 0 };
+
+      // Частицы: шлейф касания, салют лепестков, звёзды и кометы
+      var particles = [];
+      var comets = [];
+      var bgStars = [];
+      var fireflies = [];
+
+      function initAmbientEffects() {
+        var w = window.innerWidth || 360;
+        var h = window.innerHeight || 640;
+
+        bgStars = [];
+        for (var i = 0; i < 60; i++) {
+          bgStars.push({
+            x: Math.random() * w,
+            y: Math.random() * h * 0.85,
+            size: 8 + Math.random() * 6,
+            ch: Math.random() > 0.35 ? '✦' : '·',
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.4 + Math.random() * 2.2
+          });
+        }
+
+        fireflies = [];
+        for (var j = 0; j < 20; j++) {
+          fireflies.push({
+            angle: (Math.PI * 2 * j) / 20,
+            rx: 0.24 + Math.random() * 0.22,
+            ry: 0.18 + Math.random() * 0.2,
+            speed: (0.28 + Math.random() * 0.35) * (j % 2 === 0 ? 1 : -1),
+            phase: Math.random() * Math.PI * 2,
+            ch: j % 2 === 0 ? '✦' : '·',
+            color: j % 2 === 0 ? '#ffe066' : '#ff9ed2'
+          });
+        }
+      }
+
+      var lastTrailStamp = 0;
+      function addTrailSpark(x, y) {
+        var now = Date.now();
+        if (now - lastTrailStamp < 26) return;
+        lastTrailStamp = now;
+
+        var glyphs = ['♥', '✦', '*', '✿', '·'];
+        var colors = ['#ff6eb4', '#ffcce6', '#ffe066', '#d8b4fe', '#ff85c0'];
+        particles.push({
+          x: x + (Math.random() - 0.5) * 8,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: -0.7 - Math.random() * 1.1,
+          g: 0.012,
+          alpha: 1,
+          decay: 0.025 + Math.random() * 0.012,
+          ch: glyphs[Math.floor(Math.random() * glyphs.length)],
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 11 + Math.random() * 5,
+          rot: (Math.random() - 0.5) * 0.4,
+          vRot: (Math.random() - 0.5) * 0.04
+        });
+      }
+
+      function burstSparks(x, y, mainColor) {
+        var glyphs = ['♥', '✦', '✿', '*', '@', '·'];
+        var colors = [mainColor, '#ff9ed2', '#ffe066', '#ffffff', '#c084fc'];
+        for (var i = 0; i < 20; i++) {
+          var a = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.3;
+          var spd = 1.8 + Math.random() * 3.8;
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 1.3,
+            g: 0.065,
+            alpha: 1,
+            decay: 0.017 + Math.random() * 0.01,
+            ch: glyphs[i % glyphs.length],
+            color: colors[i % colors.length],
+            size: 12 + Math.random() * 6,
+            rot: 0,
+            vRot: (Math.random() - 0.5) * 0.07
+          });
+        }
+      }
+
+      function launchPetalShower(count) {
+        var w = window.innerWidth || 360;
+        var glyphs = ['♥', '✿', '❀', '✦', '~', '*'];
+        var colors = ['#ff6eb4', '#ff9ed2', '#ffe066', '#d8b4fe', '#ff4d6d'];
+        for (var i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: -15 - Math.random() * 160,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: 1.2 + Math.random() * 1.9,
+            g: 0.005,
+            sway: Math.random() * Math.PI * 2,
+            swaySpd: 0.025 + Math.random() * 0.02,
+            alpha: 1,
+            decay: 0.0022 + Math.random() * 0.0015,
+            ch: glyphs[Math.floor(Math.random() * glyphs.length)],
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: 13 + Math.random() * 6,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.03
+          });
+        }
+      }
+
+      function spawnComet() {
+        var w = window.innerWidth || 360;
+        var h = window.innerHeight || 640;
+        comets.push({
+          x: w * (0.1 + Math.random() * 0.55),
+          y: h * (0.04 + Math.random() * 0.14),
+          vx: 7.5 + Math.random() * 2.5,
+          vy: 3.4 + Math.random() * 1.6,
+          life: 1,
+          trail: []
+        });
+      }
+
+      function triggerFullCelebration() {
+        var w = window.innerWidth || 360;
+        var h = window.innerHeight || 640;
+        launchPetalShower(80);
+        spawnComet();
+        setTimeout(spawnComet, 450);
+        burstSparks(w * 0.25, h * 0.34, '#ff6eb4');
+        setTimeout(function () { burstSparks(w * 0.75, h * 0.34, '#ffe066'); }, 220);
+        setTimeout(function () { burstSparks(w * 0.5, h * 0.24, '#c084fc'); }, 440);
+      }
+
+      // Определение цветка под курсором / пальцем
+      function getFlowerAtCanvasPoint(px, py) {
+        var col = px / cellW;
+        var row = py / cellH;
+        var best = null;
+        var bestScore = 999;
+
+        for (var i = 0; i < FLOWERS.length; i++) {
+          var fl = FLOWERS[i];
+          var d = Math.hypot((col - fl.cx) / (fl.rx * 1.18), (row - fl.cy) / (fl.ry * 1.18));
+          if (d <= 1.0 && d < bestScore) {
+            bestScore = d;
+            best = fl;
+          }
+        }
+        return best;
+      }
+
+      // Обновление карточки комплимента и счётчика коллекции
+      var counterBadge = document.getElementById('counterBadge');
+      var complimentCard = document.getElementById('complimentCard');
+      var flowerTitleEl = document.getElementById('flowerTitle');
+      var flowerTextEl = document.getElementById('flowerText');
+
+      function selectFlower(fl, clientX, clientY) {
+        if (!fl) return;
+        activeFlowerId = fl.id;
+
+        if (!discovered[fl.id]) {
+          discovered[fl.id] = true;
+          discoveredCount++;
+          counterBadge.textContent = discoveredCount === FLOWERS.length
+            ? 'Открыто цветов: 8 / 8 ✨ Все!'
+            : 'Открыто цветов: ' + discoveredCount + ' / ' + FLOWERS.length + ' 🌸';
+
+          counterBadge.classList.remove('pop');
+          void counterBadge.offsetWidth;
+          counterBadge.classList.add('pop');
+        }
+
+        // Импульс по символам выбранного бутона
+        for (var r = 0; r < ROWS; r++) {
+          for (var c = 0; c < COLS; c++) {
+            var cell = grid[r][c];
+            if (cell && cell.flowerId === fl.id) {
+              cell.pulse = 1;
+            }
+          }
+        }
+
+        flowerTitleEl.textContent = fl.name + ' (' + fl.id + ' из 8)';
+        flowerTextEl.textContent = fl.text;
+        complimentCard.classList.remove('pulse-anim');
+        void complimentCard.offsetWidth;
+        complimentCard.classList.add('pulse-anim');
+
+        burstSparks(clientX, clientY, fl.palette[1]);
+
+        if (discoveredCount === FLOWERS.length && !allCelebrated) {
+          allCelebrated = true;
+          setTimeout(function () {
+            flowerTitleEl.textContent = 'Весь букет раскрыт для Лизы ♥';
+            flowerTextEl.textContent = 'Ты открыла все 8 цветов! Пусть каждый из них принесёт тебе счастье ✨';
+            triggerFullCelebration();
+          }, 600);
+        }
+      }
+
+      // Отрисовка кадра букета
+      function drawBouquet(now) {
+        var t = now * 0.001;
+        var w = cellW * COLS;
+        var h = cellH * ROWS;
+
+        bCtx.clearRect(0, 0, w, h);
+
+        // Плавный наклон букета вслед за касанием
+        var targetTiltX = pointer.active ? (pointer.x - w * 0.5) * 0.055 : 0;
+        var targetTiltY = pointer.active ? (pointer.y - h * 0.5) * 0.03 : 0;
+        tilt.x += (targetTiltX - tilt.x) * 0.08;
+        tilt.y += (targetTiltY - tilt.y) * 0.08;
+
+        // Рост букета снизу вверх
+        if (isGrowing) {
+          growProgress += 0.65;
+          if (growProgress >= ROWS + 14) {
+            growProgress = ROWS + 14;
+            isGrowing = false;
+          }
+        }
+
+        // Светлячки вокруг букета
+        for (var f = 0; f < fireflies.length; f++) {
+          var ff = fireflies[f];
+          var ang = ff.angle + t * ff.speed;
+          var fx = w * 0.5 + Math.cos(ang) * w * ff.rx;
+          var fy = h * 0.42 + Math.sin(ang * 1.2) * h * ff.ry;
+          var alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.5 + ff.phase));
+
+          bCtx.save();
+          bCtx.globalAlpha = alpha * 0.75;
+          bCtx.font = 'bold 11px ui-monospace, monospace';
+          bCtx.fillStyle = ff.color;
+          bCtx.textAlign = 'center';
+          bCtx.textBaseline = 'middle';
+          bCtx.fillText(ff.ch, fx, fy);
+          bCtx.restore();
+        }
+
+        bCtx.font = 'bold ' + asciiFontSize + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        bCtx.textAlign = 'center';
+        bCtx.textBaseline = 'middle';
+
+        for (var r = 0; r < ROWS; r++) {
+          var rowFromBottom = ROWS - 1 - r;
+          for (var c = 0; c < COLS; c++) {
+            var cell = grid[r][c];
+            if (!cell) continue;
+
+            // Поэтапное распускание лепестков от сердцевины наружу
+            var bloomLag = cell.group === 'flower' ? cell.distRatio * 5.0 : 0;
+            var reveal = Math.max(0, Math.min(1, (growProgress - rowFromBottom * 0.85 - bloomLag) / 4.0));
+            if (reveal <= 0) continue;
+
+            var heightRatio = Math.max(0, (35 - r) / 35);
+            var windX = (Math.sin(t * 1.7 + cell.phase) * 2.1 + tilt.x) * heightRatio;
+            var windY = (Math.cos(t * 1.3 + c * 0.15) * 0.7 + tilt.y) * heightRatio;
+
+            var dx = (c + 0.5) * cellW + windX;
+            var dy = (r + 0.5) * cellH + windY;
+
+            // Мягкое отталкивание символов от пальца/курсора
+            if (pointer.active) {
+              var pdx = dx - pointer.x;
+              var pdy = dy - pointer.y;
+              var pdist = Math.hypot(pdx, pdy);
+              if (pdist < 56 && pdist > 0.01) {
+                var push = (1 - pdist / 56) * 7.0;
+                dx += (pdx / pdist) * push;
+                dy += (pdy / pdist) * push;
+              }
+            }
+
+            if (cell.pulse > 0) {
+              cell.pulse = Math.max(0, cell.pulse - 0.025);
+            }
+
+            var isHot = cell.flowerId && (cell.flowerId === hoveredFlowerId || cell.flowerId === activeFlowerId);
+            var isOpened = cell.flowerId && discovered[cell.flowerId];
+            var scale = (0.5 + 0.5 * reveal) * (1 + (isHot ? 0.16 : 0) + cell.pulse * 0.36);
+
+            bCtx.save();
+            bCtx.globalAlpha = reveal;
+            if (scale !== 1 || isHot || cell.pulse > 0 || isOpened) {
+              bCtx.translate(dx, dy);
+              bCtx.scale(scale, scale);
+              if (isHot || cell.pulse > 0 || isOpened) {
+                bCtx.shadowColor = cell.color;
+                bCtx.shadowBlur = isHot ? 11 : (cell.pulse > 0 ? 15 * cell.pulse : 6);
+              }
+              bCtx.fillStyle = cell.pulse > 0.45 ? '#ffffff' : cell.color;
+              bCtx.fillText(cell.ch, 0, 0);
+            } else {
+              bCtx.fillStyle = cell.color;
+              bCtx.fillText(cell.ch, dx, dy);
+            }
+            bCtx.restore();
+          }
+        }
+      }
+
+      // Отрисовка фоновых эффектов (звёзды, шлейф, лепестки, кометы)
+      function drawFx(now) {
+        var t = now * 0.001;
+        var w = window.innerWidth || 360;
+        var h = window.innerHeight || 640;
+        fxCtx.clearRect(0, 0, w, h);
+
+        if (starfallEnabled) {
+          for (var s = 0; s < bgStars.length; s++) {
+            var st = bgStars[s];
+            var tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+            fxCtx.save();
+            fxCtx.globalAlpha = tw * 0.8;
+            fxCtx.font = 'bold ' + st.size + 'px ui-monospace, monospace';
+            fxCtx.fillStyle = st.ch === '✦' ? '#ffe066' : '#e9d5ff';
+            fxCtx.textAlign = 'center';
+            fxCtx.textBaseline = 'middle';
+            fxCtx.fillText(st.ch, st.x, st.y);
+            fxCtx.restore();
+          }
+          if (Math.random() < 0.015 && comets.length < 3) {
+            spawnComet();
+          }
+        }
+
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i];
+          if (p.sway !== undefined) {
+            p.sway += p.swaySpd;
+            p.x += p.vx + Math.sin(p.sway) * 0.95;
+          } else {
+            p.x += p.vx;
+          }
+          p.vy += p.g;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0 || p.y > h + 30) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.alpha);
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.font = 'bold ' + p.size + 'px ui-monospace, monospace';
+          fxCtx.fillStyle = p.color;
+          fxCtx.textAlign = 'center';
+          fxCtx.textBaseline = 'middle';
+          fxCtx.fillText(p.ch, 0, 0);
+          fxCtx.restore();
+        }
+
+        for (var c = comets.length - 1; c >= 0; c--) {
+          var cm = comets[c];
+          cm.trail.push({ x: cm.x, y: cm.y });
+          if (cm.trail.length > 16) cm.trail.shift();
+          cm.x += cm.vx;
+          cm.y += cm.vy;
+          cm.life -= 0.017;
+
+          if (cm.life <= 0) {
+            comets.splice(c, 1);
+            continue;
+          }
+
+          fxCtx.save();
+          fxCtx.font = 'bold 13px ui-monospace, monospace';
+          fxCtx.textAlign = 'center';
+          fxCtx.textBaseline = 'middle';
+
+          for (var tr = 0; tr < cm.trail.length; tr++) {
+            var ratio = tr / cm.trail.length;
+            fxCtx.globalAlpha = ratio * cm.life * 0.85;
+            fxCtx.fillStyle = ratio > 0.65 ? '#ffe066' : '#ff6eb4';
+            fxCtx.fillText(ratio > 0.7 ? '✦' : '·', cm.trail[tr].x, cm.trail[tr].y);
+          }
+
+          fxCtx.globalAlpha = cm.life;
+          fxCtx.fillStyle = '#ffffff';
+          fxCtx.fillText('★', cm.x, cm.y);
+          fxCtx.restore();
+        }
+      }
+
+      // События касаний и мыши
+      window.addEventListener('pointermove', function (e) {
+        addTrailSpark(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 0) {
+          addTrailSpark(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      bouquetCanvas.addEventListener('pointermove', function (e) {
+        var rect = bouquetCanvas.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        pointer = { x: x, y: y, active: true };
+        var fl = getFlowerAtCanvasPoint(x, y);
+        hoveredFlowerId = fl ? fl.id : 0;
+      });
+
+      bouquetCanvas.addEventListener('pointerleave', function () {
+        pointer.active = false;
+        hoveredFlowerId = 0;
+      });
+
+      function handleCanvasTap(clientX, clientY) {
+        var rect = bouquetCanvas.getBoundingClientRect();
+        var x = clientX - rect.left;
+        var y = clientY - rect.top;
+        pointer = { x: x, y: y, active: true };
+
+        var fl = getFlowerAtCanvasPoint(x, y);
+        if (fl) {
+          selectFlower(fl, clientX, clientY);
+        } else {
+          burstSparks(clientX, clientY, '#ff6eb4');
+        }
+      }
+
+      bouquetCanvas.addEventListener('click', function (e) {
+        handleCanvasTap(e.clientX, e.clientY);
+      });
+
+      bouquetCanvas.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length > 0) {
+          var t = e.touches[0];
+          handleCanvasTap(t.clientX, t.clientY);
+        }
+      }, { passive: true });
+
+      bouquetCanvas.addEventListener('touchend', function () {
+        setTimeout(function () { pointer.active = false; }, 350);
+      }, { passive: true });
+
+      // Управление кнопками и модальным письмом
+      var letterModal = document.getElementById('letterModal');
+      var starBtn = document.getElementById('starBtn');
+
+      document.getElementById('letterBtn').addEventListener('click', function () {
+        letterModal.classList.add('open');
+        launchPetalShower(26);
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', function () {
+        letterModal.classList.remove('open');
+      });
+
+      letterModal.addEventListener('click', function (e) {
+        if (e.target === letterModal) {
+          letterModal.classList.remove('open');
+        }
+      });
+
+      document.getElementById('celebrateModalBtn').addEventListener('click', function () {
+        letterModal.classList.remove('open');
+        triggerFullCelebration();
+      });
+
+      starBtn.addEventListener('click', function () {
+        starfallEnabled = !starfallEnabled;
+        if (starfallEnabled) {
+          starBtn.classList.add('active-toggle');
+          spawnComet();
+        } else {
+          starBtn.classList.remove('active-toggle');
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        growProgress = 0;
+        isGrowing = true;
+        activeFlowerId = 0;
+        flowerTitleEl.textContent = 'Твой вечный букет';
+        flowerTextEl.textContent = 'Коснись любого бутона — внутри каждого спрятано тёплое послание для тебя 🌸';
+        launchPetalShower(18);
+      });
+
+      // Главный цикл анимации 60 FPS
+      var loopStarted = false;
+      function animate(now) {
+        drawBouquet(now || performance.now());
+        drawFx(now || performance.now());
+        requestAnimationFrame(animate);
+      }
+
+      function startApp() {
+        if (loopStarted) return;
+        loopStarted = true;
+        buildBouquet();
+        resizeAll();
+        initAmbientEffects();
+        requestAnimationFrame(animate);
+        // Дополнительный пересчёт размеров после стабилизации вёрстки на мобильных
+        setTimeout(resizeAll, 120);
+        setTimeout(resizeAll, 450);
+      }
+
+      window.addEventListener('resize', function () {
+        resizeAll();
+        initAmbientEffects();
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startApp);
+      } else {
+        startApp();
+      }
+      window.addEventListener('load', startApp);
+      setTimeout(startApp, 50);
+    })();
+  </script>
+</body>
+</html>
